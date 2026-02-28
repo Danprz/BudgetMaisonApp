@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BudgetMaison</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <h1>BudgetMaison</h1>
+        <p class="tagline">Finances du foyer en local</p>
+
+        <label>
+          Mois global
+          <input id="global-month" type="month" />
+        </label>
+
+        <label>
+          Vue
+          <select id="global-view">
+            <option value="household">Foyer</option>
+            <option value="individual">Individuelle</option>
+          </select>
+        </label>
+
+        <label id="person-wrapper">
+          Personne
+          <select id="global-person"></select>
+        </label>
+
+        <nav class="tabs">
+          <button class="tab is-active" data-tab="dashboard">Tableau de bord</button>
+          <button class="tab" data-tab="expenses">Dépenses</button>
+          <button class="tab" data-tab="incomes">Revenus</button>
+          <button class="tab" data-tab="wealth">Patrimoine</button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <div id="alert" class="alert hidden"></div>
+
+        <section id="tab-dashboard" class="tab-panel">
+          <header class="panel-header">
+            <h2>Résumé</h2>
+          </header>
+
+          <div class="cards" id="dashboard-cards"></div>
+
+          <div class="chart-grid">
+            <article class="card-panel">
+              <h3>Dépenses par catégorie</h3>
+              <div id="expense-breakdown-chart"></div>
+            </article>
+            <article class="card-panel">
+              <h3>Tendance des dépenses (6 mois)</h3>
+              <div id="expense-trend-chart"></div>
+            </article>
+            <article class="card-panel">
+              <h3>Répartition du patrimoine</h3>
+              <div id="networth-distribution-chart"></div>
+            </article>
+            <article class="card-panel">
+              <h3>Tendance du patrimoine (6 mois)</h3>
+              <div id="networth-trend-chart"></div>
+            </article>
+            <article class="card-panel full-width">
+              <h3>Flux revenus vs dépenses (Sankey du mois sélectionné)</h3>
+              <div id="cashflow-sankey-chart"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-expenses" class="tab-panel hidden">
+          <header class="panel-header">
+            <h2>Dépenses</h2>
+          </header>
+
+          <div class="card-panel">
+            <h3>Nouvelle / modifier une dépense</h3>
+            <form id="expense-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>
+                Date
+                <input name="expense_date" type="date" required />
+              </label>
+              <label>
+                Montant (EUR)
+                <input name="amount_eur" type="number" step="0.01" min="0" required />
+              </label>
+              <label>
+                Catégorie
+                <select name="category" id="expense-category-select" required></select>
+              </label>
+              <label>
+                Type
+                <select name="expense_type" id="expense-type" required>
+                  <option value="shared">Partagée</option>
+                  <option value="individual">Individuelle</option>
+                </select>
+              </label>
+              <label>
+                Qui a payé
+                <select name="paid_by_person_id" id="expense-paid-by" required></select>
+              </label>
+              <label id="assigned-wrapper">
+                Dépense pour (individuelle)
+                <select name="assigned_person_id" id="expense-assigned"></select>
+              </label>
+              <label id="split-wrapper">
+                Répartition (partagée)
+                <select name="split_method" id="expense-split-method">
+                  <option value="equal">Répartition égale (1/3)</option>
+                  <option value="custom_percent">Part personnalisée (%)</option>
+                  <option value="custom_fixed">Part personnalisée (montant fixe)</option>
+                </select>
+              </label>
+              <label class="wide">
+                Description
+                <input name="description" type="text" />
+              </label>
+              <div id="split-inputs" class="wide"></div>
+              <div class="actions-row wide">
+                <button type="submit">Enregistrer la dépense</button>
+                <button type="button" id="expense-cancel" class="ghost">Annuler la modification</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-panel">
+            <h3>Nouvelle / modifier une catégorie de dépense</h3>
+            <form id="expense-category-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>
+                Nom de la catégorie
+                <input name="name" type="text" required />
+              </label>
+              <div class="actions-row wide">
+                <button type="submit">Enregistrer la catégorie</button>
+                <button type="button" id="expense-category-cancel" class="ghost">Annuler la modification</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-panel">
+            <h3>Catégories de dépenses</h3>
+            <div class="table-wrap compact">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-table="expense_categories" data-sort-key="name">Nom</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expense-categories-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <h3>Liste des dépenses</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-table="expenses" data-sort-key="expense_date">Date</th>
+                    <th data-table="expenses" data-sort-key="category">Catégorie</th>
+                    <th data-table="expenses" data-sort-key="expense_type">Type</th>
+                    <th data-table="expenses" data-sort-key="amount_cents">Montant</th>
+                    <th data-table="expenses" data-sort-key="paid_by_name">Payé par</th>
+                    <th data-table="expenses" data-sort-key="detail">Détail</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-incomes" class="tab-panel hidden">
+          <header class="panel-header">
+            <h2>Revenus</h2>
+          </header>
+
+          <div class="card-panel">
+            <h3>Nouveau / modifier un revenu</h3>
+            <form id="income-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>
+                Date
+                <input name="income_date" type="date" required />
+              </label>
+              <label>
+                Montant (EUR)
+                <input name="amount_eur" type="number" step="0.01" min="0" required />
+              </label>
+              <label>
+                Catégorie
+                <select name="category" required>
+                  <option value="salary">Salaire</option>
+                  <option value="bonus">Bonus</option>
+                  <option value="freelance">Freelance</option>
+                  <option value="rental">Location</option>
+                  <option value="allowance">Allocation</option>
+                  <option value="other">Autre</option>
+                </select>
+              </label>
+              <label>
+                Reçu par
+                <select name="received_by_person_id" id="income-received-by" required></select>
+              </label>
+              <label>
+                Source
+                <input name="source" type="text" />
+              </label>
+              <label class="wide">
+                Description
+                <input name="description" type="text" />
+              </label>
+              <div class="actions-row wide">
+                <button type="submit">Enregistrer le revenu</button>
+                <button type="button" id="income-cancel" class="ghost">Annuler la modification</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-panel">
+            <h3>Liste des revenus</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-table="incomes" data-sort-key="income_date">Date</th>
+                    <th data-table="incomes" data-sort-key="category">Catégorie</th>
+                    <th data-table="incomes" data-sort-key="amount_cents">Montant</th>
+                    <th data-table="incomes" data-sort-key="received_by_name">Reçu par</th>
+                    <th data-table="incomes" data-sort-key="source">Source</th>
+                    <th data-table="incomes" data-sort-key="description">Description</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="incomes-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-wealth" class="tab-panel hidden">
+          <header class="panel-header">
+            <h2>Patrimoine</h2>
+          </header>
+
+          <div class="card-panel">
+            <h3>Nouvelle / modifier une poche</h3>
+            <form id="pocket-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>
+                Nom
+                <input name="name" type="text" required />
+              </label>
+              <label>
+                Catégorie
+                <select name="category" required>
+                  <option value="crypto">Crypto</option>
+                  <option value="stocks">Bourse</option>
+                  <option value="emergency">Fonds d'urgence</option>
+                  <option value="real_estate">Immobilier</option>
+                  <option value="cash">Cash/Banque</option>
+                </select>
+              </label>
+              <label>
+                Propriété
+                <select name="owner_type" id="pocket-owner-type" required>
+                  <option value="household">Foyer</option>
+                  <option value="person">Individuelle</option>
+                </select>
+              </label>
+              <label id="pocket-owner-person-wrapper">
+                Personne
+                <select name="owner_person_id" id="pocket-owner-person"></select>
+              </label>
+              <label class="wide">
+                Notes
+                <input name="notes" type="text" />
+              </label>
+              <div class="actions-row wide">
+                <button type="submit">Enregistrer la poche</button>
+                <button type="button" id="pocket-cancel" class="ghost">Annuler la modification</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-panel">
+            <h3>Poches</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-table="pockets" data-sort-key="name">Nom</th>
+                    <th data-table="pockets" data-sort-key="category">Catégorie</th>
+                    <th data-table="pockets" data-sort-key="owner">Propriétaire</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pockets-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <h3>Nouvelle / modifier une entrée de patrimoine</h3>
+            <form id="entry-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>
+                Poche
+                <select name="pocket_id" id="entry-pocket-id" required></select>
+              </label>
+              <label>
+                Date
+                <input name="entry_date" type="date" required />
+              </label>
+              <label>
+                Type
+                <select name="entry_kind" required>
+                  <option value="snapshot">Instantané mensuel</option>
+                  <option value="transaction">Transaction</option>
+                </select>
+              </label>
+              <label>
+                Montant (EUR, négatif possible pour une transaction)
+                <input name="amount_eur" type="number" step="0.01" required />
+              </label>
+              <label class="wide">
+                Description
+                <input name="description" type="text" />
+              </label>
+              <div class="actions-row wide">
+                <button type="submit">Enregistrer l'entrée</button>
+                <button type="button" id="entry-cancel" class="ghost">Annuler la modification</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-panel">
+            <h3>Entrées de patrimoine</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-table="entries" data-sort-key="entry_date">Date</th>
+                    <th data-table="entries" data-sort-key="pocket_name">Poche</th>
+                    <th data-table="entries" data-sort-key="entry_kind">Type</th>
+                    <th data-table="entries" data-sort-key="amount_cents">Montant</th>
+                    <th data-table="entries" data-sort-key="description">Description</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="entries-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js" type="module"></script>
+  </body>
+</html>
