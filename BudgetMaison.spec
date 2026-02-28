@@ -5,7 +5,7 @@ block_cipher = None
 
 
 a = Analysis(
-    ['app/windows_launcher.py'],
+    ['windows_launcher.py'],
     pathex=['.'],
     binaries=[],
     datas=[
@@ -13,7 +13,17 @@ a = Analysis(
         ('migrations', 'migrations'),
         ('data/budget_maison.db', 'data'),
     ],
-    hiddenimports=[],
+    hiddenimports=[
+        'app',
+        'app.db',
+        'app.main',
+        'app.networth',
+        'app.runtime',
+        'app.server',
+        'app.services',
+        'app.splits',
+        'app.windows_launcher',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

@@ -64,6 +64,8 @@ make migrate
 scripts\build_windows.bat
 ```
 
+Si ya habías generado un `.exe` anterior, reconstruye desde cero con esta versión antes de probarlo otra vez.
+
 Esto genera:
 - `dist\BudgetMaison\BudgetMaison.exe`
 
