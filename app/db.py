@@ -68,5 +68,4 @@ def migrate(db_path: str | Path | None = None) -> list[str]:
                 "INSERT INTO schema_migrations (filename) VALUES (?)",
                 (migration_file.name,),
             )
-            applied.append(migration_file.name)
-    return applied
+            applied.append(migratio

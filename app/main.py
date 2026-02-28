@@ -9,7 +9,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="BudgetMaison local server")
     parser.add_argument("--host", default="127.0.0.1", help="Host local")
     parser.add_argument("--port", default=8000, type=int, help="Puerto")
-    parser.add_argument("--db", default="data/budget_maison.db", help="Ruta DB SQLite")
+    parser.add_argument("--db", default=None, help="Ruta DB SQLite")
     return parser
 
 

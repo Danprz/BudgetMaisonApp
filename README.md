@@ -44,3 +44,42 @@ El seed genera:
 - ingresos mensuales (salarios) en módulo separado de patrimonio
 - pockets de patrimonio (hogar e individuales)
 - snapshots/transacciones de patrimonio para tendencias mensuales.
+
+## Build Windows
+Para distribuir la app en un PC Windows sin instalar Python:
+
+1. Deja preparada la base plantilla local:
+```bash
+make migrate
+```
+
+2. Ajusta en tu DB local lo que quieras entregar como plantilla:
+- personas
+- pockets
+- categorías
+- sin datos sensibles si no quieres compartirlos
+
+3. En una máquina Windows, desde la carpeta del proyecto, ejecuta:
+```bat
+scripts\build_windows.bat
+```
+
+Esto genera:
+- `dist\BudgetMaison\BudgetMaison.exe`
+
+### Qué hace el ejecutable
+- Arranca el servidor local automáticamente.
+- Abre el navegador en `http://127.0.0.1:8000` (o el siguiente puerto libre).
+- Muestra una pequeña ventana con botones `Ouvrir BudgetMaison` y `Quitter`.
+- Copia la base plantilla incluida en el ejecutable a la carpeta local del usuario.
+
+### Dónde se guarda la base en Windows
+- `%APPDATA%\BudgetMaison\budget_maison.db`
+
+Ejemplo típico:
+- `C:\Users\NOMBRE\AppData\Roaming\BudgetMaison\budget_maison.db`
+
+### Notas
+- El `.exe` debe construirse en Windows para Windows.
+- Si SmartScreen muestra una advertencia al abrirlo por primera vez, es normal si el ejecutable no está firmado.
+- El launcher usa como plantilla el archivo incluido `data/budget_maison.db`.

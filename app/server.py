@@ -343,4 +343,4 @@ def _query_int(query: dict[str, list[str]], key: str) -> int | None:
     try:
         return int(value)
     except Exception as exc:
-        raise ValidationError(f"{key} doit etre un entier") from exc
+        raise ValidationError(f"{key} doit etr
